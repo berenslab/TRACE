@@ -22,6 +22,9 @@ from trace_neuro.data_loaders import (
     load_data_sc,
     load_data_toy,
     load_data_allen,
+    load_data_hcptrt,
+    load_data_hcptrt_restingstate,
+    load_data_hcptrt_task,
 )
 
 def main():
@@ -117,6 +120,20 @@ def main():
         help="Number of trials per pair to average over. Provide one or two integers (e.g., '7 5')."
     )
     parser.add_argument(
+        "-sub",
+        "--subject",
+        type=str,
+        default="sub-01",
+        help="Subject for the hcptrt data.",
+    )
+    parser.add_argument(
+        "-task",
+        "--task",
+        type=str,
+        default="none",
+        help="Specify task for the hcptrt data.",
+    )
+    parser.add_argument(
         "-a",
         "--augmentations",
         action="store_true",
@@ -155,15 +172,16 @@ def main():
     datetime_string = current_datetime.strftime("%Y%m%d_%H%M%S")
     file_name = (
         f"{datetime_string}"
+        f"_{args.subject}"
         f"_embd_{model_name}"
         f"_dataset{dataset_name}"
         f"_epochs{args.epochs}"
         f"_lr{lr}"
         f"_batchsize{args.batch_size}"
         f"_outputdim{args.output_dim}"
-        f"_run{args.run}"
+        f"_seed{args.run}"
         f"_ntrialpp{formatted_n_trials_pp}"
-        f"_flattenbar{str(args.flatten_bar)}"
+        #f"_flattenbar{str(args.flatten_bar)}"
         f"_dataug{args.augmentations}"
         #f"_device{args.device}"
     )
@@ -217,6 +235,28 @@ def main():
                 "noise_samples.npy"
             )
             print('Noise samples not available for Allen data.')
+        else:
+            noise_samples = None
+    elif dataset_name == "hcptrt":
+        (data_motor, data_gambling, data_wm, data_social, data_emotion, data_language, data_relational,
+         labels, type_names) = load_data_hcptrt(subject=args.subject)
+        data = [data_motor, data_gambling, data_wm, data_social, data_emotion, data_language, data_relational]
+        if args.augmentations:
+            print('Noise samples not available for hcptrt data.')
+        else:
+            noise_samples = None
+    elif dataset_name == "hcptrt_restingstate":
+        data_restingstate, labels, type_names = load_data_hcptrt_restingstate(subject=args.subject)
+        data = [data_restingstate]
+        if args.augmentations:
+            print('Noise samples not available for hcptrt data.')
+        else:
+            noise_samples = None
+    elif dataset_name == "hcptrt_task":
+        data_task, labels, type_names = load_data_hcptrt_task(subject=args.subject, task=args.task)
+        data = [data_task]
+        if args.augmentations:
+            print('Noise samples not available for hcptrt data.')
         else:
             noise_samples = None
 
@@ -300,12 +340,13 @@ def main():
     save_metrics.to_csv((f"{models_dir}/{datetime_string}_{args.dataset_name}"
                                                         f"_outputdim{args.output_dim}"
                                                         f"_ntrialpp{formatted_n_trials_pp}"
-                                                        f"_flattenbar{str(args.flatten_bar)}"
-                                                        f"_run{args.run}"
+                                                        #f"_flattenbar{str(args.flatten_bar)}"
+                                                        f"_seed{args.run}"
                                                         f"_dataug{args.augmentations}"
                                                         f"_batchsize{args.batch_size}"
                                                         f"_epochs{args.epochs}"
                                                         f"_lr{mod_neuro.lr}"
+                                                        f"_{args.subject}"
                                                         f".csv"),
                         index=False)
 
