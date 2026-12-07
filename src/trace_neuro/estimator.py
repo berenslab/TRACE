@@ -52,7 +52,7 @@ class TRACE:
 
     Notes
     -----
-    TRACE does not normalise input data.  Pass z-scored responses
+    TRACE does not normalize input data.  Pass z-scored responses
     (per-neuron) to both fit() and transform() for consistent embeddings.
     """
 
@@ -178,7 +178,7 @@ class TRACE:
         Works for training neurons and held-out neurons: the backbone is an
         inductive map from response profile to embedding space, so any
         neuron recorded under the same stimulus protocol (same ``n_time``)
-        can be embedded without retraining.  Normalise ``X`` the same
+        can be embedded without retraining.  Normalize ``X`` the same
         way as the training data before calling this method.
 
         Parameters
