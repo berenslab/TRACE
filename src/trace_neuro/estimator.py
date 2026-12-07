@@ -45,6 +45,10 @@ class TRACE:
         "cuda" or "cpu".
     random_state : int
         Seed for reproducibility.
+    num_workers : int or None
+        Number of DataLoader worker processes. ``None`` uses
+        ``min(4, os.cpu_count())``. The positive pairs are drawn inside the
+        workers, so results depend on this number.
 
     Notes
     -----
@@ -67,6 +71,7 @@ class TRACE:
         noise_samples=None,
         device="cuda",
         random_state=42,
+        num_workers=None,
     ):
         self.output_dim = output_dim
         self.n_epochs = n_epochs
@@ -83,13 +88,17 @@ class TRACE:
         self.noise_samples = noise_samples
         self.device = device
         self.random_state = random_state
+        self.num_workers = num_workers
 
     def _resolved_lr(self):
         return "auto_batch" if self.lr is None else self.lr
 
     def _make_datamodule(self, X):
         data = X if isinstance(X, list) else [X]
-        num_workers = min(4, os.cpu_count() or 1)
+        if self.num_workers is None:
+            num_workers = min(4, os.cpu_count() or 1)
+        else:
+            num_workers = self.num_workers
         return NeuroDataModule(
             data,
             n_trials_pp=self.n_trials_pp,
