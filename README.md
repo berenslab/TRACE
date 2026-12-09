@@ -49,6 +49,16 @@ trace = TRACE(
 Z = trace.fit_transform(X)
 ```
 
+## Reproducibility
+
+To reproduce the results of `Schmors et al. 2025` visit the separate repository
+[TRACE_experiments](https://github.com/berenslab/TRACE_experiments) (has the environment pinned).  
+The embeddings were computed on an NVIDIA A40 GPU.  
+With newer library versions or on other GPUs, the results will slightly differ because of floating-point differences in the GPU computations. 
+
+The code as it was at publication (old script layout) is tagged
+  [`neurips25`](https://github.com/berenslab/TRACE/tree/neurips25).
+
 ## Contributions
 * Lisa Schmors (Maintainer)
 * Dominic Gonschorek
